@@ -945,6 +945,21 @@ input[type=color] { position: absolute; opacity: 0; width: 0; height: 0; pointer
 .prog-label.done { color: var(--green-text); }
 .prog-line { flex: 1; height: 1.5px; background: var(--border); margin: 0 4px; transition: background 0.3s; }
 .prog-line.done { background: var(--green); }
+
+.sticky-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  background: var(--cf-blue);
+  color: #fff;
+  text-align: center;
+  padding: 10px 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
 </style>
 </head>
 <body>
@@ -2086,5 +2101,7 @@ function save() {
 // Init
 applyState();
 </script>
+
+<div class="sticky-footer">Mehul was here</div>
 </body>
 </html>
