@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customise Checkout · pgbillpaywebapp · Cashfree</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Cashfree brand */
+  --cf-blue: #6930CA;
+  --cf-blue-light: #F0EAFF;
+  --cf-green: #00C853;
+
+  /* Surface */
+  --bg: #F2F3F7;
+  --surface: #FFFFFF;
+  --surface-2: #F7F8FA;
+  --surface-3: #ECEEF4;
+
+  /* Text */
+  --text-primary: #0D0F1A;
+  --text-secondary: #4A4E6A;
+  --text-tertiary: #8B90AD;
+
+  /* Border */
+  --border: #E3E6F0;
+  --border-strong: #C8CCDE;
+
+  /* Feedback */
+  --green: #00B050;
+  --green-bg: #E6F7EE;
+  --green-text: #005C2E;
+
+  /* Radius */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgba(13,15,26,0.05);
+  --shadow-md: 0 4px 16px rgba(13,15,26,0.08);
+  --shadow-lg: 0 8px 32px rgba(13,15,26,0.12);
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* ── Topnav ─────────────────────────────── */
+.topnav {
+  height: 52px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+.cf-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  text-decoration: none;
+}
+.cf-logo-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--cf-blue);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cf-logo-mark svg { width: 16px; height: 16px; }
+.cf-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.3px;
+}
+.cf-service-tag {
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--cf-blue-light);
+  color: var(--cf-blue);
+  padding: 2px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+.nav-btn {
+  padding: 6px 14px;
+  border-radius: var(--r-sm);
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: all 0.15s;
+}
+.nav-btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.nav-btn.primary {
+  background: var(--cf-blue);
+  color: #fff;
+  border-color: var(--cf-blue);
+}
+.nav-btn.primary:hover { background: #5520A8; }
+
+.nav-divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+.nav-env {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.env-dot { width: 6px; height: 6px; border-radius: 50%; background: #F59E0B; }
+.env-dot.sandbox { background: #F59E0B; }
+
+/* ── Breadcrumb / page header ─────────────── */
+.page-header {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 28px 0;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-bottom: 12px;
+}
+.breadcrumb a { color: var(--text-secondary); text-decoration: none; }
+.breadcrumb a:hover { color: var(--cf-blue); }
+.breadcrumb-sep { font-size: 10px; }
+
+.page-title-row { display: flex; align-items: flex-start; justify-content: space-between; }
+.page-title { font-size: 18px; font-weight: 600; letter-spacing: -0.4px; }
+.page-sub { color: var(--text-secondary); font-size: 12px; margin-top: 4px; max-width: 540px; }
+.version-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  color: var(--text-tertiary);
+  padding: 3px 9px;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+/* ── Layout ─────────────────────────────── */
+.layout {
+  max-width: 1160px;
+  margin: 20px auto 60px;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── Panel ───────────────────────────────── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.panel-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.panel-head-title { font-size: 13px; font-weight: 600; letter-spacing: -0.2px; }
+.panel-head-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+.adv-link {
+  font-size: 11px;
+  color: var(--cf-blue);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.panel-body { padding: 20px 22px; }
+.section { margin-bottom: 24px; }
+.section:last-of-type { margin-bottom: 0; }
+
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-tertiary);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Input mode tabs ─────────────────────── */
+.input-mode-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 3px;
+}
+.input-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: none;
+  background: none;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.input-tab:hover { color: var(--text-secondary); }
+.input-tab.active {
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+.url-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  background: var(--surface);
+  transition: border-color 0.15s;
+}
+.url-input-wrap:focus-within { border-color: var(--cf-blue); }
+.url-icon { flex-shrink: 0; display: flex; align-items: center; }
+.url-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  color: var(--text-primary);
+  background: none;
+  min-width: 0;
+}
+.url-input::placeholder { color: var(--text-tertiary); }
+.url-fetch-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--r-sm);
+  border: none;
+  background: var(--cf-blue);
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.url-fetch-btn:hover:not(:disabled) { background: #5520A8; }
+.url-fetch-btn:disabled { background: var(--border-strong); cursor: not-allowed; }
+.url-hint { font-size: 10px; color: var(--text-tertiary); margin-top: 7px; line-height: 1.5; }
+.url-hint code { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; background: var(--surface-3); padding: 1px 4px; border-radius: 3px; }
+.url-error { font-size: 11px; color: #C0392B; margin-top: 6px; display: none; }
+.url-error.show { display: block; }
+
+/* ── Upload zone ─────────────────────────── */
+.upload-zone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--r-md);
+  padding: 26px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: var(--cf-blue);
+  background: var(--cf-blue-light);
+}
+.upload-zone input[type=file] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
+}
+.upload-icon-wrap {
+  width: 44px; height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+  box-shadow: var(--shadow-sm);
+}
+.upload-title { font-weight: 600; font-size: 13px; color: var(--text-primary); }
+.upload-sub { color: var(--text-tertiary); font-size: 11px; margin-top: 3px; }
+.upload-formats {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+}
+.fmt-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-tertiary);
+}
+
+/* Analysing overlay */
+.analysing-overlay {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 18px;
+  text-align: center;
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+}
+.analysing-overlay.show { display: flex; }
+.spinner {
+  width: 26px; height: 26px;
+  border: 2px solid var(--border);
+  border-top-color: var(--cf-blue);
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.analysing-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+.astep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  transition: all 0.3s;
+}
+.astep.active { color: var(--cf-blue); border-color: var(--border); }
+.astep.done { color: var(--green); }
+.astep-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* Logo strip */
+.logo-strip {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.logo-strip.show { display: flex; animation: fadeUp 0.3s ease; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: none; } }
+.logo-thumb {
+  width: 40px; height: 40px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  object-fit: contain;
+  padding: 4px;
+}
+.logo-meta { flex: 1; min-width: 0; }
+.logo-fname { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.logo-fsize { font-size: 10px; color: var(--text-tertiary); margin-top: 1px; }
+.logo-change-btn {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--cf-blue);
+  background: none;
+  border: none;
+  font-family: 'Sora', sans-serif;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.logo-change-btn:hover { background: var(--cf-blue-light); }
+
+/* AI suggestion badge */
+.suggestion-banner {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--green-bg);
+  border: 1px solid #B6EDD4;
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  margin-bottom: 18px;
+  animation: fadeUp 0.3s ease;
+}
+.suggestion-banner.show { display: flex; }
+.sug-icon {
+  width: 20px; height: 20px;
+  background: var(--green);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 10px;
+}
+.sug-text { font-size: 11px; color: var(--green-text); font-weight: 500; flex: 1; }
+.sug-detail { font-size: 10px; color: #00804A; margin-top: 1px; font-weight: 400; }
+
+/* ── Option grid ─────────────────────────── */
+.option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.option-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  background: var(--surface);
+}
+.option-card:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.option-card.selected {
+  border-color: var(--cf-blue);
+  background: var(--cf-blue-light);
+}
+.option-card.suggested::after {
+  content: '★ Suggested';
+  position: absolute;
+  top: 6px; right: 7px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--cf-blue);
+  background: rgba(45,91,227,0.1);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.opt-preview {
+  height: 52px;
+  border-radius: var(--r-sm);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.opt-label { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+.opt-sub { font-size: 10px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* Logo type preview inner */
+.lp-row { display: flex; align-items: center; gap: 6px; padding: 6px; }
+.lp-icon-box {
+  width: 24px; height: 24px;
+  border-radius: 5px;
+  background: #eee;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.lp-icon-box img { width: 100%; height: 100%; object-fit: contain; display: none; }
+.lp-text-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72px;
+}
+.lp-wordmark-box {
+  width: 80px; height: 28px;
+  border-radius: 4px;
+  background: #eee;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.lp-wordmark-box img { width: 100%; height: 100%; object-fit: contain; display: none; }
+
+/* Theme preview inner */
+.theme-preview-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 10px;
+  gap: 7px;
+  position: relative;
+}
+.tp-logo-wrap {
+  height: 20px;
+  max-width: 60px;
+  display: flex;
+  align-items: center;
+}
+.tp-logo-wrap img {
+  max-height: 20px;
+  max-width: 60px;
+  object-fit: contain;
+  display: none;
+}
+.tp-fallback {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.tp-amount {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+/* ── Colour section ──────────────────────── */
+.colour-row { display: flex; align-items: center; gap: 8px; }
+.colour-dot {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.colour-dot:hover { transform: scale(1.06); border-color: var(--border-strong); }
+.colour-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 6px 10px;
+  gap: 6px;
+  transition: border-color 0.15s;
+}
+.colour-input-wrap:focus-within { border-color: var(--cf-blue); }
+.colour-hash { font-size: 12px; color: var(--text-tertiary); font-family: 'JetBrains Mono', monospace; }
+.colour-hex-input {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  width: 64px;
+  text-transform: uppercase;
+}
+.colour-reset {
+  margin-left: auto;
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  transition: all 0.15s;
+}
+.colour-reset:hover { border-color: var(--border-strong); color: var(--text-secondary); }
+input[type=color] { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+/* Contrast indicator */
+.contrast-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.contrast-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.contrast-chip.pass { background: var(--green-bg); border-color: #B6EDD4; color: var(--green-text); }
+.contrast-chip.fail { background: #FFF0F0; border-color: #FFCACA; color: #C0392B; }
+.contrast-chip-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+/* ── Divider ─────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 0 -22px 20px; }
+
+/* ── Action row ──────────────────────────── */
+.action-row {
+  display: flex;
+  gap: 8px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+.btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  font-family: 'Sora', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: all 0.15s;
+  letter-spacing: -0.1px;
+}
+.btn:hover { background: var(--surface-3); }
+.btn.primary {
+  background: var(--cf-blue);
+  color: #fff;
+  border-color: var(--cf-blue);
+}
+.btn.primary:hover { background: #5520A8; }
+.btn.primary:disabled { background: var(--border-strong); border-color: var(--border-strong); cursor: not-allowed; }
+.btn.primary.saved { background: var(--green); border-color: var(--green); }
+
+/* ── Preview panel ───────────────────────── */
+.preview-sticky { position: sticky; top: 72px; }
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.preview-title { font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.04em; text-transform: uppercase; }
+.preview-route {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-tertiary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+/* ── Phone mockup ────────────────────────── */
+.phone-outer {
+  display: flex;
+  justify-content: center;
+}
+.phone {
+  width: 272px;
+  background: var(--surface);
+  border-radius: 36px;
+  border: 8px solid #0D0F1A;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 24px 64px rgba(13,15,26,0.22), 0 4px 12px rgba(13,15,26,0.1);
+  overflow: hidden;
+  position: relative;
+}
+.phone-notch {
+  width: 80px; height: 20px;
+  background: #0D0F1A;
+  border-radius: 0 0 16px 16px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 5;
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 14px 0;
+  font-size: 8.5px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  transition: background 0.4s, color 0.3s;
+}
+.status-icons { display: flex; gap: 3px; align-items: center; font-size: 8px; }
+
+/* Checkout banner */
+.checkout-banner {
+  padding: 10px 14px 16px;
+  transition: background 0.4s;
+  position: relative;
+}
+.banner-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.banner-secured {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 8px;
+  transition: color 0.3s;
+}
+.banner-logo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.banner-logo-img {
+  max-height: 30px;
+  max-width: 110px;
+  object-fit: contain;
+  display: none;
+}
+.banner-logo-img.show { display: block; }
+.banner-brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+  transition: color 0.3s;
+}
+.banner-amount-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 6px;
+}
+.banner-amount {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  transition: color 0.3s;
+}
+.banner-amount-label { font-size: 11px; opacity: 0.65; }
+
+/* Payment options header bar */
+.pay-options-bar {
+  background: #f4f5f8;
+  padding: 7px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ECEEF3;
+}
+.pay-options-label { font-size: 9px; font-weight: 500; color: #666; }
+.pay-options-edit { font-size: 9px; font-weight: 600; transition: color 0.3s; }
+
+/* UPI app row */
+.upi-apps-row {
+  background: #fff;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ECEEF3;
+}
+.upi-app-chips { display: flex; gap: 4px; }
+.upi-chip {
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 7.5px;
+  font-weight: 700;
+  color: #555;
+  border: 1px solid #E0E2EA;
+}
+
+/* Payment method list */
+.pay-method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #fff;
+  border-bottom: 1px solid #ECEEF3;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.pay-method:hover { background: #FAFBFD; }
+.pay-method:last-child { border-bottom: none; }
+.pay-icon {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: background 0.3s;
+}
+.pay-name { font-size: 10.5px; font-weight: 500; color: #1a1a2e; flex: 1; }
+.pay-chevron { font-size: 10px; color: #C0C4D6; }
+.pay-tag {
+  font-size: 7.5px;
+  font-weight: 600;
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-left: 4px;
+}
+
+/* Active tab indicator strip */
+.route-tabs {
+  display: flex;
+  background: #f4f5f8;
+  border-top: 1px solid #ECEEF3;
+  overflow-x: auto;
+}
+.route-tab {
+  flex: 1;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 8px;
+  font-weight: 600;
+  color: #999;
+  border-top: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  min-width: 40px;
+}
+.route-tab.active { color: var(--cf-blue); border-top-color: var(--cf-blue); }
+
+/* Config note */
+.config-note {
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: 11px;
+  color: #92400E;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+}
+.config-note-icon { flex-shrink: 0; margin-top: 1px; }
+
+/* Tooltip */
+.tip-wrap { position: relative; display: inline-flex; align-items: center; }
+.tip-icon {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-tertiary);
+  cursor: help;
+  margin-left: 5px;
+}
+.tip-text {
+  position: absolute;
+  left: 100%;
+  margin-left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #0D0F1A;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 400;
+  padding: 6px 10px;
+  border-radius: 6px;
+  width: 190px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 50;
+  line-height: 1.5;
+}
+.tip-wrap:hover .tip-text { opacity: 1; }
+
+/* Progress steps */
+.progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 20px;
+}
+.prog-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+.prog-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+  transition: all 0.3s;
+  z-index: 1;
+}
+.prog-dot.active { background: var(--cf-blue); border-color: var(--cf-blue); color: #fff; }
+.prog-dot.done { background: var(--green); border-color: var(--green); color: #fff; }
+.prog-label { font-size: 9px; font-weight: 500; color: var(--text-tertiary); transition: color 0.3s; }
+.prog-label.active { color: var(--text-primary); }
+.prog-label.done { color: var(--green-text); }
+.prog-line { flex: 1; height: 1.5px; background: var(--border); margin: 0 4px; transition: background 0.3s; }
+.prog-line.done { background: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- ── Top nav ── -->
+<nav class="topnav">
+  <a class="cf-wordmark" href="#">
+    <div class="cf-logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 12C5 8.13 8.13 5 12 5C14.12 5 16.02 5.93 17.34 7.41L19.46 5.29C17.6 3.27 15 2 12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C15 22 17.6 20.73 19.46 18.71L17.34 16.59C16.02 18.07 14.12 19 12 19C8.13 19 5 15.87 5 12Z" fill="white"/>
+        <path d="M22 12H19C19 13.65 18.41 15.16 17.43 16.34L19.46 18.71C21.01 17 22 14.61 22 12Z" fill="rgba(255,255,255,0.5)"/>
+      </svg>
+    </div>
+    <span class="cf-name">Cashfree</span>
+  </a>
+  <span class="cf-service-tag">pgbillpaywebapp</span>
+  <div class="nav-divider"></div>
+  <div class="nav-env">
+    <span class="env-dot sandbox"></span>
+    Sandbox
+  </div>
+  <button class="nav-btn">Developers</button>
+  <button class="nav-btn primary">Switch to Test</button>
+</nav>
+
+<!-- ── Page header ── -->
+<div class="page-header">
+  <div class="breadcrumb">
+    <a href="#">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="#">Payment Gateway</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>Checkout Customisation</span>
+  </div>
+  <div class="page-title-row">
+    <div>
+      <h1 class="page-title">Customise Checkout Page</h1>
+      <p class="page-sub">Configure your brand appearance for the bill pay checkout. Changes apply across <code style="font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--surface-3);padding:1px 5px;border-radius:3px">/checkout</code>, subscription, and SPos flows.</p>
+    </div>
+    <span class="version-chip">v0.1.0</span>
+  </div>
+</div>
+
+<!-- ── Main layout ── -->
+<div class="layout">
+
+  <!-- ── Left panel ── -->
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-head-title">Brand Configuration</div>
+          <div class="panel-head-sub">Applied via merchant styles.css at runtime</div>
+        </div>
+        <a class="adv-link" href="#">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1"/><path d="M6 5v3M6 4v.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+          Advanced
+        </a>
+      </div>
+
+      <div class="panel-body">
+
+        <!-- Progress -->
+        <div class="progress-steps">
+          <div class="prog-step">
+            <div class="prog-dot active" id="dot1">1</div>
+            <span class="prog-label active" id="lbl1">Logo</span>
+          </div>
+          <div class="prog-line" id="line1"></div>
+          <div class="prog-step">
+            <div class="prog-dot" id="dot2">2</div>
+            <span class="prog-label" id="lbl2">Display</span>
+          </div>
+          <div class="prog-line" id="line2"></div>
+          <div class="prog-step">
+            <div class="prog-dot" id="dot3">3</div>
+            <span class="prog-label" id="lbl3">Colour</span>
+          </div>
+        </div>
+
+        <!-- ── 1. Logo / Website input ── -->
+        <div class="section">
+          <div class="section-label">
+            Brand source
+            <div class="tip-wrap">
+              <div class="tip-icon">?</div>
+              <div class="tip-text">Upload your logo file or enter your website URL — we'll fetch the logo and brand colour automatically.</div>
+            </div>
+          </div>
+
+          <!-- Input mode tabs -->
+          <div class="input-mode-tabs" id="inputModeTabs">
+            <button class="input-tab active" id="tabUpload" onclick="switchInputMode('upload')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 8V2M6 2L4 4M6 2L8 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 9v1a1 1 0 001 1h8a1 1 0 001-1V9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              Upload logo
+            </button>
+            <button class="input-tab" id="tabUrl" onclick="switchInputMode('url')">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M4 6c0-1.5.9-3 2-3s2 1.5 2 3-.9 3-2 3-2-1.5-2-3z" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 6h9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              Website URL
+            </button>
+          </div>
+
+          <!-- Upload zone -->
+          <div id="modeUpload">
+            <div class="upload-zone" id="uploadZone" ondragover="handleDrag(event)" ondrop="handleDrop(event)" ondragleave="handleDragLeave(event)">
+              <input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp" onchange="handleFile(this.files[0])">
+              <div class="upload-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 13V4M10 4L7 7M10 4L13 7" stroke="#8B90AD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14v1a2 2 0 002 2h10a2 2 0 002-2v-1" stroke="#8B90AD" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div class="upload-title">Upload logo file</div>
+              <div class="upload-sub">Drag &amp; drop or click to browse</div>
+              <div class="upload-formats">
+                <span class="fmt-chip">PNG</span>
+                <span class="fmt-chip">SVG</span>
+                <span class="fmt-chip">JPG</span>
+                <span class="fmt-chip">≤500kb</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- URL input zone -->
+          <div id="modeUrl" style="display:none">
+            <div class="url-input-wrap" id="urlInputWrap">
+              <div class="url-icon">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#8B90AD" stroke-width="1.2"/><path d="M5 7c0-1.8 1-3.5 2-3.5S9 5.2 9 7s-1 3.5-2 3.5S5 8.8 5 7z" stroke="#8B90AD" stroke-width="1.2"/><path d="M1.5 7h11" stroke="#8B90AD" stroke-width="1.2" stroke-linecap="round"/></svg>
+              </div>
+              <input type="text" class="url-input" id="urlInput" placeholder="e.g. pharmeasy.in or zomato.com" oninput="onUrlInput(this.value)" onkeydown="if(event.key==='Enter')handleUrl()">
+              <button class="url-fetch-btn" id="urlFetchBtn" onclick="handleUrl()" disabled>
+                Fetch
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5h6M6 3l2 2-2 2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <p class="url-hint">We'll fetch your logo from <code>logo.clearbit.com</code> and look up brand colours automatically.</p>
+            <p class="url-error" id="urlError">Couldn't fetch logo for this domain. Try a different URL or upload your logo directly.</p>
+          </div>
+
+          <!-- Analysing state (shared) -->
+          <div class="analysing-overlay" id="analysingState">
+            <div class="spinner"></div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-primary)" id="analysingTitle">Analysing logo…</div>
+            <div class="analysing-steps" id="analysingSteps">
+              <div class="astep active" id="astep1"><span class="astep-dot"></span> Detecting logo type</div>
+              <div class="astep" id="astep2"><span class="astep-dot"></span> Extracting brand colour</div>
+              <div class="astep" id="astep3"><span class="astep-dot"></span> Looking up brand &amp; verifying</div>
+            </div>
+          </div>
+
+          <!-- Logo strip (shared result) -->
+          <div class="logo-strip" id="logoStrip">
+            <img class="logo-thumb" id="logoThumb" src="" alt="">
+            <div class="logo-meta">
+              <div class="logo-fname" id="logoFname">logo.png</div>
+              <div class="logo-fsize" id="logoFsize">—</div>
+            </div>
+            <button class="logo-change-btn" onclick="resetInput()">Replace</button>
+          </div>
+        </div>
+
+        <!-- AI suggestion banner -->
+        <div class="suggestion-banner" id="suggBanner">
+          <div class="sug-icon">✓</div>
+          <div>
+            <div class="sug-text" id="suggText">Smart defaults applied</div>
+            <div class="sug-detail" id="suggDetail">Logo type, theme and colour detected automatically</div>
+          </div>
+        </div>
+
+        <!-- ── 2. Logo display type ── -->
+        <div class="section" id="sectionLogoType" style="opacity:0.3;pointer-events:none;transition:opacity 0.4s">
+          <div class="section-label">
+            Logo display type
+            <div class="tip-wrap">
+              <div class="tip-icon">?</div>
+              <div class="tip-text">Wordmark logos (text-based) work best as "Logo only". Icon/symbol logos work best with the brand name alongside.</div>
+            </div>
+          </div>
+          <div class="option-grid">
+            <div class="option-card selected" id="cardWithoutText" onclick="setLogoType('without-text')">
+              <div class="opt-preview" style="background:#F7F8FA;justify-content:center">
+                <div class="lp-wordmark-box" id="lpWordmarkBox"><img id="lpWordmarkImg" src="" alt=""></div>
+              </div>
+              <div class="opt-label">Logo only</div>
+              <div class="opt-sub">Wordmark / full logo</div>
+            </div>
+            <div class="option-card" id="cardWithText" onclick="setLogoType('with-text')">
+              <div class="opt-preview" style="background:#F7F8FA">
+                <div class="lp-row">
+                  <div class="lp-icon-box" id="lpIconBox"><img id="lpIconImg" src="" alt=""></div>
+                  <div class="lp-text-label" id="lpBrandName">Brand</div>
+                </div>
+              </div>
+              <div class="opt-label">Logo with text</div>
+              <div class="opt-sub">Icon + brand name</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 3. Banner theme ── -->
+        <div class="section" id="sectionTheme" style="opacity:0.3;pointer-events:none;transition:opacity 0.4s">
+          <div class="section-label">Banner theme</div>
+          <div class="option-grid">
+            <div class="option-card selected" id="cardDark" onclick="setTheme('dark')">
+              <div class="opt-preview" id="themePreviewDark" style="background:#1a1a2e">
+                <div class="theme-preview-inner" id="tpiDark">
+                  <div class="tp-logo-wrap"><img id="tpLogoDark" src="" alt=""><span class="tp-fallback" id="tpFallDark" style="color:#fff">Brand</span></div>
+                  <div class="tp-amount" id="tpAmtDark" style="color:#fff">₹930</div>
+                </div>
+              </div>
+              <div class="opt-label">Dark theme</div>
+            </div>
+            <div class="option-card" id="cardLight" onclick="setTheme('light')">
+              <div class="opt-preview" id="themePreviewLight" style="border:1px solid var(--border)">
+                <div class="theme-preview-inner" id="tpiLight">
+                  <div class="tp-logo-wrap"><img id="tpLogoLight" src="" alt=""><span class="tp-fallback" id="tpFallLight" style="color:#1a1a2e">Brand</span></div>
+                  <div class="tp-amount" id="tpAmtLight" style="color:#1a1a2e">₹930</div>
+                </div>
+              </div>
+              <div class="opt-label">Light theme</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 4. Brand colour ── -->
+        <div class="section" id="sectionColour" style="opacity:0.3;pointer-events:none;transition:opacity 0.4s">
+          <div class="section-label">
+            Brand colour
+            <div class="tip-wrap">
+              <div class="tip-icon">?</div>
+              <div class="tip-text">Applied to the checkout header background, CTA buttons, and payment icons via --primary-color in styles.css.</div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--text-secondary);margin-bottom:10px">Used for header, CTAs, and icon containers via <code style="font-family:'JetBrains Mono',monospace;font-size:10px">--primary-color</code></p>
+
+          <div class="colour-row">
+            <div class="colour-dot" id="colourDot" style="background:#6930CA" onclick="document.getElementById('colourPicker').click()"></div>
+            <input type="color" id="colourPicker" value="#6930CA" oninput="onColourChange(this.value)">
+            <div class="colour-input-wrap">
+              <span class="colour-hash">#</span>
+              <input type="text" class="colour-hex-input" id="hexInput" value="6930CA" maxlength="6" oninput="onHexInput(this.value)">
+              <button class="colour-reset" onclick="resetColour()" title="Reset to default">↩</button>
+            </div>
+          </div>
+
+          <div class="contrast-row" id="contrastRow">
+            <div class="contrast-chip" id="chipIconBg">
+              <span class="contrast-chip-dot"></span>
+              Icon bg
+            </div>
+            <div class="contrast-chip" id="chipEditText">
+              <span class="contrast-chip-dot"></span>
+              Edit text
+            </div>
+            <div class="contrast-chip" id="chipAmount">
+              <span class="contrast-chip-dot"></span>
+              Amount text
+            </div>
+            <div class="contrast-chip" id="chipSecured">
+              <span class="contrast-chip-dot"></span>
+              Secured text
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /panel-body -->
+
+      <!-- Action row -->
+      <div class="action-row">
+        <button class="btn">Discard</button>
+        <button class="btn primary" id="saveBtn" disabled onclick="save()">Save &amp; Publish</button>
+      </div>
+    </div>
+
+    <!-- Config note -->
+    <div class="config-note">
+      <span class="config-note-icon">⚠</span>
+      <span>Changes are applied to <strong>styles.css</strong> under the <code style="font-family:'JetBrains Mono',monospace;font-size:10px">config/</code> directory for <strong>dev → qa → prod</strong> environments per <code style="font-family:'JetBrains Mono',monospace;font-size:10px">build.yml</code> pipeline config.</span>
+    </div>
+  </div>
+
+  <!-- ── Right: Live preview ── -->
+  <div class="preview-sticky">
+    <div class="preview-header">
+      <span class="preview-title">Live Preview</span>
+      <span class="preview-route" id="previewRoute">/checkout</span>
+    </div>
+
+    <div class="phone-outer">
+      <div class="phone">
+        <div class="phone-notch"></div>
+
+        <!-- Status bar -->
+        <div class="phone-status" id="phoneStatus" style="color:#fff;background:#1a1a2e">
+          <span>3:22</span>
+          <div class="status-icons">
+            <span>●●</span>
+            <span>▌▌</span>
+            <span style="font-size:8px">100%</span>
+          </div>
+        </div>
+
+        <!-- Checkout banner -->
+        <div class="checkout-banner" id="checkoutBanner" style="background:#1a1a2e">
+          <div class="banner-top-row">
+            <div class="banner-secured" id="bannerSecured" style="margin-left:auto">
+              <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><rect x="1" y="3" width="6" height="5" rx="1" stroke="currentColor" stroke-width="0.8"/><path d="M2.5 3V2a1.5 1.5 0 013 0v1" stroke="currentColor" stroke-width="0.8"/></svg>
+              Secured by Cashfree
+            </div>
+          </div>
+
+          <!-- Logo-only layout: logo left, amount left -->
+          <div class="banner-logo-only-row" id="bannerLogoOnlyRow" style="display:flex;align-items:center;gap:8px">
+            <img class="banner-logo-img" id="bannerLogo" src="" alt="">
+            <div class="banner-brand-name" id="bannerBrandName" style="color:#fff">Your Brand</div>
+          </div>
+          <div class="banner-amount-row" id="bannerAmountRowInline" style="margin-top:6px">
+            <div class="banner-amount" id="bannerAmount" style="color:#fff">₹ 930</div>
+            <div class="banner-amount-label" id="bannerAmtLabel" style="color:rgba(255,255,255,0.65)">~</div>
+          </div>
+
+          <!-- Logo-with-text layout: centered column — logo, name, amount stacked -->
+          <div class="banner-stacked" id="bannerStackedRow" style="display:none;flex-direction:column;align-items:center;text-align:center;gap:4px;padding-top:4px">
+            <img class="banner-logo-img show" id="bannerLogoStacked" src="" alt="" style="max-height:28px;max-width:80px;object-fit:contain">
+            <div class="banner-brand-name" id="bannerBrandNameStacked" style="color:#fff;font-size:13px">Your Brand</div>
+            <div style="display:flex;align-items:baseline;gap:3px;justify-content:center">
+              <div class="banner-amount" id="bannerAmountStacked" style="color:#fff;font-size:20px">₹ 930</div>
+              <div class="banner-amount-label" id="bannerAmtLabelStacked" style="color:rgba(255,255,255,0.65)">~</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment options bar -->
+        <div class="pay-options-bar">
+          <span class="pay-options-label">Payment options for 9820837576</span>
+          <span class="pay-options-edit" id="editLink" style="color:#4a4e6a">Edit</span>
+        </div>
+
+        <!-- UPI apps row -->
+        <div class="upi-apps-row">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="pay-icon" id="upiRowIcon" style="background:#F0EAFF;font-size:9px;font-weight:700;color:#444">UPI</div>
+            <span class="pay-name" style="font-size:10px">Pay Via UPI ID</span>
+          </div>
+          <div class="upi-app-chips">
+            <span class="upi-chip">PhonePe</span>
+            <span class="upi-chip">GPay</span>
+            <span class="upi-chip">Paytm</span>
+          </div>
+          <span class="pay-chevron">›</span>
+        </div>
+
+        <!-- Payment methods -->
+        <div class="pay-method">
+          <div class="pay-icon" id="iconCard" style="background:#F0EAFF">💳</div>
+          <span class="pay-name">Card <span class="pay-tag" style="background:#F0EAFF;color:#6930CA">Visa · MC</span></span>
+          <span class="pay-chevron">›</span>
+        </div>
+        <div class="pay-method">
+          <div class="pay-icon" id="iconWallet" style="background:#F0EAFF">👛</div>
+          <span class="pay-name">Wallet</span>
+          <span class="pay-chevron">›</span>
+        </div>
+        <div class="pay-method">
+          <div class="pay-icon" id="iconNB" style="background:#F0EAFF">🏦</div>
+          <span class="pay-name">Net Banking</span>
+          <span class="pay-chevron">›</span>
+        </div>
+        <div class="pay-method">
+          <div class="pay-icon" id="iconEMI" style="background:#F0EAFF">📋</div>
+          <span class="pay-name">EMI <span class="pay-tag" style="background:#E6F7EE;color:#005C2E">No cost</span></span>
+          <span class="pay-chevron">›</span>
+        </div>
+        <div class="pay-method" style="border-bottom:none">
+          <div class="pay-icon" id="iconCardless" style="background:#F0EAFF">💰</div>
+          <span class="pay-name">Cardless EMI</span>
+          <span class="pay-chevron">›</span>
+        </div>
+
+        <!-- Route tabs -->
+        <div class="route-tabs">
+          <div class="route-tab active" onclick="switchTab(this, '/checkout')">Home</div>
+          <div class="route-tab" onclick="switchTab(this, '/checkout/payment-method/upi')">UPI</div>
+          <div class="route-tab" onclick="switchTab(this, '/checkout/payment-method/card')">Card</div>
+          <div class="route-tab" onclick="switchTab(this, '/checkout/payment-method/emi')">EMI</div>
+          <div class="route-tab" onclick="switchTab(this, '/checkout/payment-method/net-banking')">Net Banking</div>
+        </div>
+      </div>
+    </div>
+
+    <p id="previewHint" style="text-align:center;font-size:11px;color:var(--text-tertiary);margin-top:14px">
+      Upload a logo to preview your branded checkout
+    </p>
+  </div>
+
+</div><!-- /layout -->
+
+<script>
+// ── State ─────────────────────────────────────────────────
+const state = {
+  logoDataURL: null,
+  logoFile: null,
+  logoType: 'without-text',
+  theme: 'dark',
+  brandColour: '#6930CA',
+  analysed: false,
+  // System recommendations — set once on analysis, never changed by user interaction
+  recommendedLogoType: null,
+  recommendedTheme: null,
+};
+
+// ── Accessibility helpers ─────────────────────────────────
+function getLuma(hex) {
+  const r = parseInt(hex.slice(1,3),16)/255;
+  const g = parseInt(hex.slice(3,5),16)/255;
+  const b = parseInt(hex.slice(5,7),16)/255;
+  const lin = x => x <= 0.03928 ? x/12.92 : Math.pow((x+0.055)/1.055, 2.4);
+  return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b);
+}
+function contrastRatio(h1, h2) {
+  const l1 = getLuma(h1), l2 = getLuma(h2);
+  const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
+  return (hi + 0.05) / (lo + 0.05);
+}
+function rgbToHsv(r,g,b) {
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b), d=max-min;
+  let h=0, s=max===0?0:d/max, v=max;
+  if(d){ if(max===r)h=((g-b)/d)%6; else if(max===g)h=(b-r)/d+2; else h=(r-g)/d+4; h=h*60; if(h<0)h+=360; }
+  return [h,s,v];
+}
+function hsvToRgb(h,s,v) {
+  const c=v*s, x=c*(1-Math.abs((h/60)%2-1)), m=v-c;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+function darkenToContrast(hex, bgHex, minRatio) {
+  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
+  let [h,s,v] = rgbToHsv(r,g,b);
+  s = Math.min(1, s+0.1);
+  for(let i=0;i<25;i++){
+    const [nr,ng,nb]=hsvToRgb(h,s,v);
+    const c='#'+[nr,ng,nb].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(contrastRatio(c,bgHex)>=minRatio) return c;
+    v=Math.max(0,v-0.05);
+  }
+  const [nr,ng,nb]=hsvToRgb(h,s,0.1);
+  return '#'+[nr,ng,nb].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function getAccessibleTint(hex) {
+  return getLuma(hex) > 0.82 ? darkenToContrast(hex,'#ffffff',1.5)+'33' : hex+'22';
+}
+function getAccessibleTextColour(hex, bg) {
+  return contrastRatio(hex, bg) >= 3.0 ? hex : darkenToContrast(hex, bg, 3.0);
+}
+// Amount: strictly black or white based on contrast against banner bg
+function getAmountColour(bannerBg) {
+  const wc = contrastRatio('#ffffff', bannerBg);
+  const bc = contrastRatio('#0d0f1a', bannerBg);
+  return wc >= 4.5 ? '#ffffff' : (bc >= 4.5 ? '#0d0f1a' : (wc > bc ? '#ffffff' : '#0d0f1a'));
+}
+
+// ── Colour extraction ─────────────────────────────────────
+function extractColour(dataURL, cb) {
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 80; canvas.height = 80;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 80, 80);
+    const data = ctx.getImageData(0, 0, 80, 80).data;
+
+    let bestH=0, bestS=0, bestV=0, found=false;
+    // Also track average dark pixel for pure black logos
+    let darkR=0, darkG=0, darkB=0, darkCount=0;
+    let totalR=0, totalG=0, totalB=0, opaqueCount=0;
+
+    for(let i=0;i<data.length;i+=4){
+      const [r,g,b,a]=[data[i],data[i+1],data[i+2],data[i+3]];
+      if(a<160) continue;
+      opaqueCount++;
+      totalR+=r; totalG+=g; totalB+=b;
+      const [h,s,v]=rgbToHsv(r,g,b);
+      // Pass 1: saturated colour (s>0.25) — best hue match
+      if(s>0.25 && v>0.15 && v<0.98){
+        if(!found||s>bestS){ bestH=h; bestS=s; bestV=v; found=true; }
+      }
+      // Track dark pixels (potential black logo pixels) — low brightness, low-mid saturation
+      if(v < 0.35 && a > 200){ darkR+=r; darkG+=g; darkB+=b; darkCount++; }
+    }
+
+    if(found) {
+      // Coloured logo — clamp brightness to useful range
+      bestV = Math.max(0.35, Math.min(0.82, bestV));
+      const [r,g,b]=hsvToRgb(bestH, Math.min(1,bestS*0.9), bestV);
+      cb('#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join(''), false);
+      return;
+    }
+
+    // No saturated colour — determine if white or dark
+    if(opaqueCount > 0) {
+      const avgR = Math.round(totalR/opaqueCount);
+      const avgG = Math.round(totalG/opaqueCount);
+      const avgB = Math.round(totalB/opaqueCount);
+      const avgLuma = getLuma('#'+[avgR,avgG,avgB].map(x=>x.toString(16).padStart(2,'0')).join(''));
+      const [h,s,v] = rgbToHsv(avgR,avgG,avgB);
+
+      if(avgLuma > 0.75) {
+        // White / near-white logo — signal white so we can try brand lookup
+        cb(null, 'white');
+        return;
+      }
+
+      // Dark/black logo — try to extract a hue hint
+      if(s > 0.04) {
+        const [r,g,b] = hsvToRgb(h, Math.min(1, s*3+0.3), 0.28);
+        cb('#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join(''), 'dark');
+        return;
+      }
+    }
+    // Truly achromatic black/grey logo
+    cb('#1a1a2e', 'dark');
+  };
+  img.src = dataURL;
+}
+
+// ── Brand colour lookup (Brandfetch → Clearbit → default) ─
+const CF_DEFAULT_COLOUR = '#6930CA';
+
+async function lookupBrandColour(brandName) {
+  // Derive a likely domain from the brand name (best-effort)
+  const domain = brandName.toLowerCase().replace(/\s+/g,'') + '.com';
+
+  // 1. Try Brandfetch API (no-auth endpoint returns limited data)
+  try {
+    const res = await fetch(`https://api.brandfetch.io/v2/brands/${domain}`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    if(res.ok) {
+      const data = await res.json();
+      // Brandfetch returns colors array: [{hex, type, brightness}]
+      const colors = data?.colors;
+      if(colors && colors.length > 0) {
+        // Prefer type='accent' or first entry
+        const accent = colors.find(c => c.type === 'accent') || colors[0];
+        if(accent?.hex) return { colour: accent.hex, source: 'Brandfetch' };
+      }
+    }
+  } catch(e) { /* network blocked or not found */ }
+
+  // 2. Try Clearbit Autocomplete for domain confirmation, then logo
+  try {
+    const res = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(brandName)}`);
+    if(res.ok) {
+      const data = await res.json();
+      if(data && data.length > 0 && data[0].domain) {
+        // Clearbit doesn't return brand colours directly — but confirms the domain exists
+        // Try Brandfetch again with the confirmed domain
+        const confirmedDomain = data[0].domain;
+        const res2 = await fetch(`https://api.brandfetch.io/v2/brands/${confirmedDomain}`, {
+          headers: { 'Accept': 'application/json' }
+        });
+        if(res2.ok) {
+          const data2 = await res2.json();
+          const colors = data2?.colors;
+          if(colors && colors.length > 0) {
+            const accent = colors.find(c => c.type === 'accent') || colors[0];
+            if(accent?.hex) return { colour: accent.hex, source: 'Brandfetch' };
+          }
+        }
+      }
+    }
+  } catch(e) { /* network blocked */ }
+
+  // 3. Cashfree default
+  return { colour: CF_DEFAULT_COLOUR, source: 'default' };
+}
+// ── File handling ─────────────────────────────────────────
+let inputMode = 'upload';
+
+function switchInputMode(mode) {
+  inputMode = mode;
+  document.getElementById('tabUpload').classList.toggle('active', mode === 'upload');
+  document.getElementById('tabUrl').classList.toggle('active', mode === 'url');
+  document.getElementById('modeUpload').style.display = mode === 'upload' ? 'block' : 'none';
+  document.getElementById('modeUrl').style.display = mode === 'url' ? 'block' : 'none';
+}
+
+function onUrlInput(val) {
+  const clean = val.trim();
+  document.getElementById('urlFetchBtn').disabled = clean.length < 3;
+  document.getElementById('urlError').classList.remove('show');
+}
+
+function extractDomain(input) {
+  // Strip protocol and path, keep just the hostname
+  let d = input.trim().toLowerCase();
+  d = d.replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0].split('?')[0];
+  return d;
+}
+
+async function handleUrl() {
+  const raw = document.getElementById('urlInput').value.trim();
+  if(!raw) return;
+  const domain = extractDomain(raw);
+  document.getElementById('urlError').classList.remove('show');
+
+  // Hide URL input, show analysing
+  document.getElementById('modeUrl').style.display = 'none';
+  document.getElementById('inputModeTabs').style.display = 'none';
+  document.getElementById('analysingTitle').textContent = 'Fetching from ' + domain + '…';
+  document.getElementById('astep1').innerHTML = '<span class="astep-dot"></span> Fetching logo';
+  document.getElementById('astep2').innerHTML = '<span class="astep-dot"></span> Looking up brand colours';
+  document.getElementById('astep3').innerHTML = '<span class="astep-dot"></span> Detecting type &amp; theme';
+  resetAsteps();
+  document.getElementById('analysingState').classList.add('show');
+
+  // Step 1: verify logo exists via <img> tag — no CORS needed for display
+  setAstep(0, 'active');
+  const logoUrl = `https://logo.clearbit.com/${domain}?size=200`;
+
+  try {
+    const { width, height } = await probeImageSize(logoUrl);
+    // Use the URL directly — never touch canvas for cross-origin images
+    state.logoDataURL = logoUrl;           // store URL, not dataURL
+    state.logoIsUrl = true;                // flag so pixel extraction is skipped
+    state.logoFile = { name: domain, size: 0 };
+    state.inputDomain = domain;
+    setAstep(0, 'done');
+
+    // Show logo in strip using direct src
+    document.getElementById('logoStrip').classList.add('show');
+    document.getElementById('logoThumb').src = logoUrl;
+    document.getElementById('logoFname').textContent = domain;
+    document.getElementById('logoFsize').textContent = 'via Clearbit';
+
+    // Step 2: brand colours from Brandfetch
+    setAstep(1, 'active');
+    const { colour, source } = await fetchBrandfetchData(domain);
+    setAstep(1, 'done');
+
+    // Step 3: detect logo type from aspect ratio (safe — just reading img dimensions)
+    setAstep(2, 'active');
+    const ratio = width / height;
+    state.logoType = ratio > 2.2 ? 'without-text' : 'with-text';
+    state.brandColour = colour;
+    state.colourSource = source;
+    // Theme: dark colour → light gradient banner; light colour → dark banner
+    state.theme = getLuma(colour) < 0.5 ? 'light' : 'dark';
+    setAstep(2, 'done');
+
+    setTimeout(() => finishFromUrl(source), 300);
+
+  } catch(e) {
+    document.getElementById('analysingState').classList.remove('show');
+    document.getElementById('inputModeTabs').style.display = 'flex';
+    document.getElementById('modeUrl').style.display = 'block';
+    document.getElementById('urlError').classList.add('show');
+    resetAsteps();
+  }
+}
+
+// Probe image dimensions without touching canvas — safe for cross-origin
+function probeImageSize(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    // Do NOT set crossOrigin — just let it load for display
+    img.onload = () => resolve({ width: img.naturalWidth || 200, height: img.naturalHeight || 200 });
+    img.onerror = () => reject(new Error('Logo not found'));
+    img.src = url;
+    setTimeout(() => reject(new Error('Timeout')), 7000);
+  });
+}
+
+function finishFromUrl(source) {
+  document.getElementById('analysingState').classList.remove('show');
+  state.analysed = true;
+  state.recommendedLogoType = state.logoType;
+  state.recommendedTheme = state.theme;
+  unlockSections();
+  applyState();
+  showSuggestionBannerUrl(source);
+  document.getElementById('saveBtn').disabled = false;
+  ['dot1','dot2','dot3'].forEach(id => {
+    document.getElementById(id).className = 'prog-dot done';
+    document.getElementById(id).textContent = '✓';
+  });
+  ['lbl1','lbl2','lbl3'].forEach(id => document.getElementById(id).className = 'prog-label done');
+  ['line1','line2'].forEach(id => document.getElementById(id).className = 'prog-line done');
+  document.getElementById('previewHint').style.display = 'none';
+}
+
+function showSuggestionBannerUrl(source) {
+  const banner = document.getElementById('suggBanner');
+  banner.classList.add('show');
+  const typeLabel = state.recommendedLogoType === 'without-text' ? 'Logo only (wordmark)' : 'Logo with text (icon)';
+  const themeLabel = state.recommendedTheme === 'light' ? 'light gradient theme' : 'dark theme';
+  document.getElementById('suggText').textContent = typeLabel + ' · ' + themeLabel;
+  const domain = state.inputDomain || '';
+  const noteMap = {
+    'Brandfetch': `Logo + brand colour fetched from ${domain} via Brandfetch ✓`,
+    'pixel': `Logo fetched from ${domain} · colour extracted from image`,
+    'default': `Logo fetched from ${domain} · brand colour not found, using Cashfree default`,
+  };
+  document.getElementById('suggDetail').textContent = noteMap[source] || noteMap['default'];
+}
+
+async function fetchBrandfetchData(domain) {
+  // Try Brandfetch for colours + logo variants
+  try {
+    const res = await fetch(`https://api.brandfetch.io/v2/brands/${domain}`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    if(res.ok) {
+      const data = await res.json();
+      const colors = data?.colors;
+      const logos = data?.logos;
+      let colour = CF_DEFAULT_COLOUR;
+      let source = 'default';
+      if(colors && colors.length > 0) {
+        const accent = colors.find(c => c.type === 'accent') || colors[0];
+        if(accent?.hex) { colour = accent.hex; source = 'Brandfetch'; }
+      }
+      const logoVariants = logos?.[0]?.formats ? logos : null;
+      return { colour, source, logoVariants };
+    }
+  } catch(e) {}
+
+  // Brandfetch unavailable — extract from clearbit logo pixel
+  return { colour: CF_DEFAULT_COLOUR, source: 'default', logoVariants: null };
+}
+
+function setAstep(idx, st) {
+  const ids = ['astep1','astep2','astep3'];
+  document.getElementById(ids[idx]).className = 'astep ' + st;
+}
+function resetAsteps() {
+  ['astep1','astep2','astep3'].forEach((id,i) => {
+    document.getElementById(id).className = i === 0 ? 'astep active' : 'astep';
+  });
+}
+
+function handleDrag(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag-over'); }
+function handleDragLeave() { document.getElementById('uploadZone').classList.remove('drag-over'); }
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag-over');
+  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+}
+function changeLogo() { document.getElementById('fileInput').click(); }
+function resetInput() {
+  // Reset to input mode
+  state.logoDataURL = null;
+  state.logoFile = null;
+  state.analysed = false;
+  state.colourSource = null;
+  state.logoIsUrl = false;
+  state.inputDomain = null;
+  document.getElementById('logoStrip').classList.remove('show');
+  document.getElementById('suggBanner').classList.remove('show');
+  document.getElementById('inputModeTabs').style.display = 'flex';
+  if(inputMode === 'upload') {
+    document.getElementById('modeUpload').style.display = 'block';
+    document.getElementById('uploadZone').style.display = '';
+  } else {
+    document.getElementById('modeUrl').style.display = 'block';
+    document.getElementById('urlInput').value = '';
+    document.getElementById('urlFetchBtn').disabled = true;
+  }
+  ['sectionLogoType','sectionTheme','sectionColour'].forEach(id => {
+    document.getElementById(id).style.opacity = '0.3';
+    document.getElementById(id).style.pointerEvents = 'none';
+  });
+  document.getElementById('saveBtn').disabled = true;
+  resetAsteps();
+  ['dot1','dot2','dot3'].forEach((id,i) => {
+    document.getElementById(id).className = i === 0 ? 'prog-dot active' : 'prog-dot';
+    document.getElementById(id).textContent = i + 1;
+  });
+  ['lbl1','lbl2','lbl3'].forEach((id,i) => {
+    document.getElementById(id).className = i === 0 ? 'prog-label active' : 'prog-label';
+  });
+  ['line1','line2'].forEach(id => document.getElementById(id).className = 'prog-line');
+}
+function handleFile(file) {
+  if(!file) return;
+  state.logoFile = file;
+  const reader = new FileReader();
+  reader.onload = e => { state.logoDataURL = e.target.result; startAnalysis(); };
+  reader.readAsDataURL(file);
+}
+
+// ── Analysis flow ─────────────────────────────────────────
+function startAnalysis() {
+  document.getElementById('inputModeTabs').style.display = 'none';
+  document.getElementById('modeUpload').style.display = 'none';
+  document.getElementById('modeUrl').style.display = 'none';
+  document.getElementById('logoStrip').classList.remove('show');
+  document.getElementById('analysingTitle').textContent = 'Analysing logo…';
+  document.getElementById('astep1').innerHTML = '<span class="astep-dot"></span> Detecting logo type';
+  document.getElementById('astep2').innerHTML = '<span class="astep-dot"></span> Extracting brand colour';
+  document.getElementById('astep3').innerHTML = '<span class="astep-dot"></span> Looking up brand &amp; verifying';
+  resetAsteps();
+  document.getElementById('analysingState').classList.add('show');
+
+  const steps = ['astep1','astep2','astep3'];
+  let i = 0;
+  const tick = () => {
+    if(i>0) { document.getElementById(steps[i-1]).className='astep done'; }
+    if(i < steps.length) {
+      document.getElementById(steps[i]).className='astep active';
+      i++;
+      setTimeout(tick, 480);
+    } else {
+      setTimeout(finishAnalysis, 300);
+    }
+  };
+  tick();
+}
+
+function finishAnalysis() {
+  document.getElementById('analysingState').classList.remove('show');
+  const strip = document.getElementById('logoStrip');
+  strip.classList.add('show');
+  document.getElementById('logoThumb').src = state.logoDataURL;
+  document.getElementById('logoFname').textContent = state.logoFile.name;
+  document.getElementById('logoFsize').textContent = state.logoFile.size > 0 ? Math.round(state.logoFile.size/1024) + ' kb' : '—';
+
+  // Detect logo type from aspect ratio
+  const img = new Image();
+  img.onload = () => {
+    const ratio = img.width / img.height;
+    state.logoType = ratio > 2.2 ? 'without-text' : 'with-text';
+
+    // For URL-sourced logos, colour already set from Brandfetch — skip pixel extraction
+    if(state.logoIsUrl) {
+      state.analysed = true;
+      state.recommendedLogoType = state.logoType;
+      state.recommendedTheme = state.theme;
+      unlockSections();
+      applyState();
+      showSuggestionBanner();
+      document.getElementById('saveBtn').disabled = false;
+      ['dot1','dot2','dot3'].forEach(id => {
+        document.getElementById(id).className='prog-dot done';
+        document.getElementById(id).textContent='✓';
+      });
+      ['lbl1','lbl2','lbl3'].forEach(id => document.getElementById(id).className='prog-label done');
+      ['line1','line2'].forEach(id => document.getElementById(id).className='prog-line done');
+      document.getElementById('previewHint').style.display='none';
+      return;
+    }
+
+    extractColour(state.logoDataURL, async (colour, type) => {
+      if(type === false) {
+        // Coloured logo — use extracted colour, suggest light gradient theme
+        state.brandColour = colour;
+        state.theme = 'light';
+        state.colourSource = 'logo';
+      } else if(type === 'dark') {
+        // Dark/black logo — use extracted dark hue, suggest light theme
+        state.brandColour = colour;
+        state.theme = 'light';
+        state.colourSource = 'logo';
+      } else if(type === 'white') {
+        // White logo — try to read brand name from filename and look up brand colour
+        state.theme = 'dark'; // white logo looks best on dark banner
+        const rawName = state.logoFile.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').trim();
+        // Update step 3 to show we're doing a lookup
+        document.getElementById('astep3').className = 'astep active';
+        document.getElementById('astep3').innerHTML = '<span class="astep-dot"></span> Looking up brand colour…';
+        const { colour: lookedUp, source } = await lookupBrandColour(rawName);
+        state.brandColour = lookedUp;
+        state.colourSource = source;
+        document.getElementById('astep3').className = 'astep done';
+      } else {
+        state.theme = 'light';
+        state.brandColour = CF_DEFAULT_COLOUR;
+        state.colourSource = 'default';
+      }
+      state.analysed = true;
+      state.recommendedLogoType = state.logoType;
+      state.recommendedTheme = state.theme;
+      unlockSections();
+      applyState();
+      showSuggestionBanner();
+      document.getElementById('saveBtn').disabled = false;
+      // Progress
+      ['dot1','dot2','dot3'].forEach((id,i) => {
+        document.getElementById(id).className='prog-dot done';
+        document.getElementById(id).textContent='✓';
+      });
+      ['lbl1','lbl2','lbl3'].forEach(id => document.getElementById(id).className='prog-label done');
+      ['line1','line2'].forEach(id => document.getElementById(id).className='prog-line done');
+      document.getElementById('previewHint').style.display='none';
+    });
+  };
+  img.src = state.logoDataURL;
+}
+
+function unlockSections() {
+  ['sectionLogoType','sectionTheme','sectionColour'].forEach(id => {
+    document.getElementById(id).style.opacity='1';
+    document.getElementById(id).style.pointerEvents='auto';
+  });
+}
+
+function showSuggestionBanner() {
+  const banner = document.getElementById('suggBanner');
+  banner.classList.add('show');
+  const typeLabel = state.recommendedLogoType === 'without-text' ? 'Logo only (wordmark detected)' : 'Logo with text (icon detected)';
+  const themeLabel = state.recommendedTheme === 'light' ? 'light gradient theme' : 'dark theme';
+  document.getElementById('suggText').textContent = typeLabel + ' · ' + themeLabel;
+
+  const luma = getLuma(state.brandColour);
+  let colourNote;
+  if(state.colourSource === 'Brandfetch') {
+    colourNote = 'White logo detected — brand colour fetched from Brandfetch ✓';
+  } else if(state.colourSource === 'default') {
+    colourNote = 'White logo detected — brand not found, using Cashfree default colour';
+  } else if(luma < 0.12) {
+    colourNote = 'Dark logo detected — brand colour extracted and light theme suggested';
+  } else {
+    colourNote = 'Brand colour extracted from logo and accessibility verified';
+  }
+  document.getElementById('suggDetail').textContent = colourNote;
+}
+
+// ── Apply state ───────────────────────────────────────────
+function applyState() {
+  const { logoDataURL, logoType, theme, brandColour } = state;
+
+  // ── Colour controls ──
+  document.getElementById('colourDot').style.background = brandColour;
+  document.getElementById('colourPicker').value = brandColour;
+  document.getElementById('hexInput').value = brandColour.replace('#','').toUpperCase();
+
+  // ── Banner bg ──
+  let bannerBg, bannerTextColour;
+  if(theme === 'light') {
+    bannerBg = `linear-gradient(to bottom, #ffffff 0%, ${brandColour}1A 55%, ${brandColour}40 100%)`;
+    bannerTextColour = getAccessibleTextColour(brandColour, '#ffffff');
+  } else {
+    bannerBg = brandColour;
+    bannerTextColour = getAmountColour(brandColour) === '#ffffff' ? '#ffffff' : '#0d0f1a';
+  }
+
+  document.getElementById('checkoutBanner').style.background = bannerBg;
+  const statusBg = theme === 'light' ? '#ffffff' : brandColour;
+  document.getElementById('phoneStatus').style.background = statusBg;
+  document.getElementById('phoneStatus').style.color = getAmountColour(statusBg);
+
+  document.getElementById('bannerBrandName').style.color = bannerTextColour;
+  document.getElementById('bannerBrandNameStacked').style.color = bannerTextColour;
+
+  // Amount: strict black or white for accessibility
+  const effectiveBg = theme === 'dark' ? brandColour : '#ffffff';
+  const amtColour = getAmountColour(effectiveBg);
+  const amtMuted = amtColour === '#ffffff' ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.45)';
+  document.getElementById('bannerAmount').style.color = amtColour;
+  document.getElementById('bannerAmtLabel').style.color = amtMuted;
+  document.getElementById('bannerAmountStacked').style.color = amtColour;
+  document.getElementById('bannerAmtLabelStacked').style.color = amtMuted;
+
+  // ── "Secured by Cashfree" — strict white or black, no brand colour ──
+  const securedEl = document.getElementById('bannerSecured');
+  securedEl.style.opacity = '0.55';
+  securedEl.style.color = getAmountColour(effectiveBg);
+
+  // ── Edit link — matches payment method text colour, no brand tinting ──
+  document.getElementById('editLink').style.color = '#4a4e6a';
+
+  // ── Icon container tints ──
+  const iconBg = getAccessibleTint(brandColour);
+  ['iconCard','iconWallet','iconNB','iconEMI','iconCardless','upiRowIcon'].forEach(id => {
+    document.getElementById(id).style.background = iconBg;
+  });
+
+  // ── Banner logo — switch layout based on logoType ──
+  const bannerLogo = document.getElementById('bannerLogo');
+  const bannerName = document.getElementById('bannerBrandName');
+  const bannerLogoStacked = document.getElementById('bannerLogoStacked');
+  const bannerNameStacked = document.getElementById('bannerBrandNameStacked');
+  const inlineRow = document.getElementById('bannerLogoOnlyRow');
+  const amountRowInline = document.getElementById('bannerAmountRowInline');
+  const stackedRow = document.getElementById('bannerStackedRow');
+
+  // logoSrc works for both dataURL (file upload) and direct URL (website mode)
+  const logoSrc = logoDataURL;
+
+  if(logoType === 'without-text') {
+    inlineRow.style.display = 'none';
+    amountRowInline.style.display = 'none';
+    stackedRow.style.display = 'flex';
+    bannerNameStacked.style.display = 'none';
+    if(logoSrc) {
+      bannerLogoStacked.src = logoSrc;
+      bannerLogoStacked.style.maxHeight = '32px';
+      bannerLogoStacked.style.maxWidth = '120px';
+      bannerLogoStacked.style.display = 'block';
+    } else {
+      bannerLogoStacked.style.display = 'none';
+    }
+  } else {
+    inlineRow.style.display = 'none';
+    amountRowInline.style.display = 'none';
+    stackedRow.style.display = 'flex';
+    bannerNameStacked.style.display = 'block';
+    const brandName = state.logoFile
+      ? (state.logoFile.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ') || 'Your Brand')
+      : 'Your Brand';
+    bannerNameStacked.textContent = brandName;
+    if(logoSrc) {
+      bannerLogoStacked.src = logoSrc;
+      bannerLogoStacked.style.maxHeight = '28px';
+      bannerLogoStacked.style.maxWidth = '80px';
+      bannerLogoStacked.style.display = 'block';
+    } else {
+      bannerLogoStacked.style.display = 'none';
+    }
+  }
+
+  // ── Logo type option card previews ──
+  const logoSrcForPreviews = logoDataURL;
+  const iconImg = document.getElementById('lpIconImg');
+  const wordImg = document.getElementById('lpWordmarkImg');
+  if(logoSrcForPreviews) {
+    iconImg.src = logoSrcForPreviews; iconImg.style.display = 'block';
+    wordImg.src = logoSrcForPreviews; wordImg.style.display = 'block';
+  }
+  document.getElementById('lpIconBox').style.background = brandColour + '18';
+  document.getElementById('lpWordmarkBox').style.background = brandColour + '0A';
+  document.getElementById('lpBrandName').textContent = state.logoFile
+    ? state.logoFile.name.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ').slice(0,10)
+    : 'Brand';
+
+  // ── Logo type card selection ──
+  document.getElementById('cardWithText').classList.toggle('selected', logoType==='with-text');
+  document.getElementById('cardWithoutText').classList.toggle('selected', logoType==='without-text');
+  // Suggested always follows the system recommendation, never the current selection
+  document.getElementById('cardWithText').classList.toggle('suggested', state.analysed && state.recommendedLogoType==='with-text');
+  document.getElementById('cardWithoutText').classList.toggle('suggested', state.analysed && state.recommendedLogoType==='without-text');
+
+  // ── Theme card selection ──
+  document.getElementById('cardLight').classList.toggle('selected', theme==='light');
+  document.getElementById('cardDark').classList.toggle('selected', theme==='dark');
+  // Suggested always follows the system recommendation
+  document.getElementById('cardLight').classList.toggle('suggested', state.analysed && state.recommendedTheme==='light');
+  document.getElementById('cardDark').classList.toggle('suggested', state.analysed && state.recommendedTheme==='dark');
+
+  // ── Theme card previews ──
+  const lightBg = `linear-gradient(to bottom, #ffffff 0%, ${brandColour}18 60%, ${brandColour}35 100%)`;
+  document.getElementById('themePreviewLight').style.background = lightBg;
+  document.getElementById('themePreviewDark').style.background = brandColour;
+  // Light preview logo
+  const tpLL = document.getElementById('tpLogoLight'), tpFL = document.getElementById('tpFallLight');
+  const tpLD = document.getElementById('tpLogoDark'), tpFD = document.getElementById('tpFallDark');
+  if(logoDataURL) {
+    tpLL.src = tpLD.src = logoDataURL;
+    tpLL.style.display = tpLD.style.display = 'block';
+    tpFL.style.display = tpFD.style.display = 'none';
+  } else {
+    tpLL.style.display = tpLD.style.display = 'none';
+    tpFL.style.display = tpFD.style.display = 'block';
+    tpFL.style.color = getAccessibleTextColour(brandColour,'#ffffff');
+    tpFD.style.color = '#ffffff';
+  }
+  // Amount colours in theme preview cards
+  const lightAmtC = getAmountColour('#ffffff');
+  const darkAmtC = getAmountColour(brandColour);
+  document.getElementById('tpAmtLight').style.color = lightAmtC;
+  document.getElementById('tpAmtDark').style.color = darkAmtC;
+
+  // ── Accessibility contrast chips ──
+  updateContrastChips(brandColour);
+}
+
+function updateContrastChips(brandColour) {
+  const bannerBg = state.theme === 'dark' ? brandColour : '#ffffff';
+  const iconBgHex = (getLuma(brandColour) > 0.82)
+    ? darkenToContrast(brandColour, '#ffffff', 1.5)
+    : brandColour;
+  const iconBgFull = iconBgHex + (getLuma(brandColour) > 0.82 ? '33' : '22');
+
+  const checks = [
+    { id:'chipIconBg', ratio: contrastRatio(iconBgHex, '#ffffff'), label:'Icon bg' },
+    { id:'chipEditText', ratio: contrastRatio(getAccessibleTextColour(brandColour,'#f4f5f8'),'#f4f5f8'), label:'Edit text' },
+    { id:'chipAmount', ratio: contrastRatio(getAmountColour(bannerBg), bannerBg), label:'Amount' },
+    { id:'chipSecured', ratio: contrastRatio(getAmountColour(bannerBg), bannerBg) * 0.55, label:'Secured' },
+  ];
+  checks.forEach(c => {
+    const el = document.getElementById(c.id);
+    const pass = c.ratio >= 3.0;
+    el.className = 'contrast-chip ' + (pass ? 'pass' : 'fail');
+    el.innerHTML = `<span class="contrast-chip-dot"></span>${c.label} ${c.ratio.toFixed(1)}:1`;
+  });
+}
+
+// ── Interactions ──────────────────────────────────────────
+function setLogoType(type) {
+  state.logoType = type;
+  applyState();
+}
+function setTheme(theme) {
+  state.theme = theme;
+  applyState();
+}
+function onColourChange(val) {
+  state.brandColour = val;
+  applyState();
+}
+function onHexInput(val) {
+  val = val.replace(/[^0-9a-fA-F]/g,'');
+  if(val.length===6) {
+    state.brandColour = '#'+val;
+    document.getElementById('colourPicker').value = '#'+val;
+    applyState();
+  }
+}
+function resetColour() {
+  state.brandColour = '#6930CA';
+  applyState();
+}
+function switchTab(el, route) {
+  document.querySelectorAll('.route-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('previewRoute').textContent = route;
+}
+function save() {
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = '✓ Published';
+  btn.classList.add('saved');
+  setTimeout(() => {
+    btn.textContent = 'Save & Publish';
+    btn.classList.remove('saved');
+  }, 2200);
+}
+
+// Init
+applyState();
+</script>
+</body>
+</html>
